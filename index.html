@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Experience Survey — Daily Grind Media</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{background:#0A0A0A;color:#fff;font-family:'Inter',sans-serif;font-weight:300;line-height:1.7;min-height:100vh}
+
+/* ── Progress bar ── */
+#progress-bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(to right,#8F5341,#D08B72);z-index:100;transition:width .2s ease}
+
+/* ── Ambient glow ── */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(187,114,90,.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* ── Layout ── */
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 24px 80px}
+
+/* ── Header ── */
+.hdr{padding:64px 0 56px;text-align:center;border-bottom:1px solid #242424;margin-bottom:64px}
+.rule{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px}
+.rule::before,.rule::after{content:'';flex:1;max-width:80px;height:1px}
+.rule::before{background:linear-gradient(to right,transparent,#BB725A)}
+.rule::after{background:linear-gradient(to left,transparent,#BB725A)}
+.diamond{width:8px;height:8px;background:#BB725A;transform:rotate(45deg)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#BB725A;margin-bottom:14px}
+.hdr h1{font-size:clamp(20px,4vw,30px);font-weight:300;letter-spacing:.25em;text-transform:uppercase;color:#fff;margin-bottom:8px}
+.hdr h2{font-size:clamp(13px,2.5vw,15px);font-weight:300;letter-spacing:.2em;text-transform:uppercase;color:#7A7672;margin-bottom:24px}
+.hdr p{font-size:13px;color:#7A7672;max-width:540px;margin:0 auto;line-height:1.9;letter-spacing:.03em}
+
+/* ── Sections ── */
+.sec{margin-bottom:64px}
+.sec-hdr{display:flex;align-items:baseline;gap:16px;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid #242424}
+.sec-num{font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#BB725A;white-space:nowrap}
+.sec-ttl{font-size:13px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:#fff}
+
+/* ── Fields ── */
+.fg{margin-bottom:28px}
+.fg label,.fg .qlabel{display:block;font-size:11px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:#BB725A;margin-bottom:10px}
+.fg input[type=text],.fg input[type=email],.fg textarea{
+  width:100%;background:#161616;border:1px solid #242424;border-radius:0;
+  color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:300;
+  line-height:1.6;padding:14px 18px;outline:none;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .3s,background .3s,box-shadow .3s
+}
+.fg input::placeholder,.fg textarea::placeholder{color:#3A3633}
+.fg input:focus,.fg textarea:focus{border-color:#BB725A;background:#111;box-shadow:0 0 0 1px #8F5341}
+.fg textarea{min-height:110px;resize:vertical}
+.fg textarea.tall{min-height:150px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+
+/* ── Rating scale ── */
+.rating-wrap{display:flex;gap:8px;flex-wrap:wrap}
+.rating-wrap input[type=radio]{position:absolute;opacity:0;width:0;height:0}
+.rating-wrap label{
+  display:flex;align-items:center;justify-content:center;
+  width:48px;height:48px;
+  background:#161616;border:1px solid #242424;
+  font-size:13px;font-weight:400;color:#7A7672;
+  cursor:pointer;text-transform:none;letter-spacing:0;
+  transition:border-color .2s,color .2s,background .2s
+}
+.rating-wrap input:checked + label{border-color:#BB725A;color:#fff;background:#1A1210}
+.rating-wrap label:hover{border-color:#BB725A;color:#fff}
+.rating-labels{display:flex;justify-content:space-between;margin-top:8px}
+.rating-labels span{font-size:10px;color:#3A3633;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:480px){.rating-wrap label{width:40px;height:40px;font-size:12px}}
+
+/* ── Radio group ── */
+.radio-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+@media(max-width:400px){.radio-group{grid-template-columns:1fr 1fr}}
+.radio-item{position:relative}
+.radio-item input[type=radio]{position:absolute;opacity:0;width:0;height:0}
+.radio-item label{
+  display:flex;align-items:center;gap:10px;
+  background:#161616;border:1px solid #242424;
+  padding:11px 14px;cursor:pointer;
+  font-size:12px;font-weight:400;letter-spacing:.08em;
+  color:#7A7672;text-transform:none;
+  transition:border-color .2s,color .2s,background .2s
+}
+.radio-item label::before{
+  content:'';width:14px;height:14px;min-width:14px;border-radius:50%;
+  border:1px solid #3A3633;background:transparent;
+  transition:background .2s,border-color .2s;flex-shrink:0
+}
+.radio-item input:checked + label{border-color:#BB725A;color:#fff;background:#1A1210}
+.radio-item input:checked + label::before{background:#BB725A;border-color:#BB725A}
+
+/* ── Checkbox grid ── */
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+@media(max-width:400px){.check-grid{grid-template-columns:1fr 1fr}}
+.check-item{position:relative}
+.check-item input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}
+.check-item label{
+  display:flex;align-items:center;gap:10px;
+  background:#161616;border:1px solid #242424;
+  padding:11px 14px;cursor:pointer;
+  font-size:12px;font-weight:400;letter-spacing:.08em;
+  color:#7A7672;text-transform:none;
+  transition:border-color .2s,color .2s,background .2s
+}
+.check-item label::before{
+  content:'';width:14px;height:14px;min-width:14px;
+  border:1px solid #3A3633;background:transparent;
+  transition:background .2s,border-color .2s;flex-shrink:0
+}
+.check-item input:checked + label{border-color:#BB725A;color:#fff;background:#1A1210}
+.check-item input:checked + label::before{background:#BB725A;border-color:#BB725A}
+
+/* ── Conditional fields ── */
+.conditional{display:none;margin-top:20px}
+.conditional.show{display:block}
+
+/* ── Optional label ── */
+.opt-tag{font-size:10px;font-weight:400;letter-spacing:.1em;color:#3A3633;text-transform:uppercase;margin-left:8px}
+
+/* ── Submit ── */
+.sub{padding-top:16px;text-align:center}
+.sub-btn{
+  background:transparent;border:1px solid #BB725A;color:#fff;
+  font-family:'Inter',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.3em;text-transform:uppercase;padding:18px 48px;
+  cursor:pointer;position:relative;overflow:hidden;display:inline-block;
+  transition:color .3s
+}
+.sub-btn::before{
+  content:'';position:absolute;inset:0;background:#BB725A;
+  transform:translateX(-100%);transition:transform .4s cubic-bezier(.4,0,.2,1);z-index:0
+}
+.sub-btn:hover::before{transform:translateX(0)}
+.sub-btn span{position:relative;z-index:1}
+.sub-btn:disabled{opacity:.6;cursor:not-allowed}
+.sub-note{margin-top:16px;font-size:12px;color:#7A7672;letter-spacing:.05em}
+.error-msg{margin-top:16px;font-size:13px;color:#C0604A;letter-spacing:.04em;display:none}
+
+/* ── Footer ── */
+footer{text-align:center;padding:48px 0 0;border-top:1px solid #242424;margin-top:48px}
+footer p{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7672}
+
+/* ── Success screen ── */
+#success{display:none;position:relative;z-index:1;min-height:100vh;align-items:flex-start;justify-content:center;padding:80px 24px}
+#success.show{display:flex}
+.success-inner{max-width:580px;width:100%;text-align:center}
+.ty-orn{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:40px}
+.ty-orn .line{width:60px;height:1px;background:#BB725A}
+.ty-orn .dot{width:10px;height:10px;background:#BB725A;transform:rotate(45deg)}
+#success h2{font-size:clamp(28px,5vw,44px);font-weight:300;letter-spacing:.15em;text-transform:uppercase;color:#fff;line-height:1.2;margin-bottom:12px}
+#success .ty-sub{font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#BB725A;margin-bottom:32px;display:block}
+#success p{font-size:14px;font-weight:300;color:#7A7672;line-height:1.9;margin-bottom:16px;text-align:center}
+.ty-divider{width:1px;height:48px;background:linear-gradient(to bottom,#242424,transparent);margin:40px auto}
+
+/* ── Google review block ── */
+.review-block{border:1px solid #242424;padding:40px 32px;text-align:center;margin-top:0}
+.review-block h3{font-size:13px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:#fff;margin-bottom:16px}
+.review-block p{font-size:13px;color:#7A7672;line-height:1.9;margin-bottom:28px}
+.review-btn{
+  display:inline-block;
+  background:transparent;border:1px solid #BB725A;color:#fff;
+  font-family:'Inter',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.3em;text-transform:uppercase;padding:16px 40px;
+  cursor:pointer;position:relative;overflow:hidden;
+  text-decoration:none;transition:color .3s
+}
+.review-btn::before{
+  content:'';position:absolute;inset:0;background:#BB725A;
+  transform:translateX(-100%);transition:transform .4s cubic-bezier(.4,0,.2,1);z-index:0
+}
+.review-btn:hover::before{transform:translateX(0)}
+.review-btn span{position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- ══ FORM PAGE ══ -->
+<div id="form-page">
+<div class="wrap">
+
+  <header class="hdr">
+    <div class="rule"><div class="diamond"></div></div>
+    <p class="eyebrow">Help Us Improve</p>
+    <h1>Podcast Authority System</h1>
+    <h2>Client Experience Survey</h2>
+    <p>Thank you for trusting Daily Grind Media with your podcast and content. Your feedback is incredibly valuable as we continue refining the Podcast Authority System and improving the client experience from the initial discovery process through final delivery and follow-up. This survey should take approximately 2–3 minutes to complete.</p>
+  </header>
+
+  <form id="feedback-form" action="https://formspree.io/f/xeebyvkg" method="POST">
+  <input type="hidden" name="_subject" value="Daily Grind Media Podcast Client Feedback Submission">
+
+  <!-- 01 CLIENT INFORMATION -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">01</span><span class="sec-ttl">Client Information</span></div>
+    <div class="row">
+      <div class="fg">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" placeholder="Your full name" required>
+      </div>
+      <div class="fg">
+        <label for="business_name">Business Name <span class="opt-tag">Optional</span></label>
+        <input type="text" id="business_name" name="business_name" placeholder="Your business name">
+      </div>
+    </div>
+    <div class="fg">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" placeholder="your@email.com" required>
+    </div>
+  </div>
+
+  <!-- 02 OVERALL EXPERIENCE -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">02</span><span class="sec-ttl">Overall Experience</span></div>
+    <div class="fg">
+      <label class="qlabel">Overall, how would you rate your experience working with Daily Grind Media?</label>
+      <div class="rating-wrap">
+        <input type="radio" id="overall_1"  name="overall_rating" value="1"  required><label for="overall_1">1</label>
+        <input type="radio" id="overall_2"  name="overall_rating" value="2"><label for="overall_2">2</label>
+        <input type="radio" id="overall_3"  name="overall_rating" value="3"><label for="overall_3">3</label>
+        <input type="radio" id="overall_4"  name="overall_rating" value="4"><label for="overall_4">4</label>
+        <input type="radio" id="overall_5"  name="overall_rating" value="5"><label for="overall_5">5</label>
+        <input type="radio" id="overall_6"  name="overall_rating" value="6"><label for="overall_6">6</label>
+        <input type="radio" id="overall_7"  name="overall_rating" value="7"><label for="overall_7">7</label>
+        <input type="radio" id="overall_8"  name="overall_rating" value="8"><label for="overall_8">8</label>
+        <input type="radio" id="overall_9"  name="overall_rating" value="9"><label for="overall_9">9</label>
+        <input type="radio" id="overall_10" name="overall_rating" value="10"><label for="overall_10">10</label>
+      </div>
+      <div class="rating-labels"><span>Not Satisfied</span><span>Extremely Satisfied</span></div>
+    </div>
+
+    <div class="fg">
+      <label class="qlabel">Did the Podcast Authority System help you achieve what you were hoping to accomplish?</label>
+      <div class="radio-group">
+        <div class="radio-item"><input type="radio" id="outcome_1" name="outcome_expectations" value="Exceeded Expectations" required><label for="outcome_1">Exceeded Expectations</label></div>
+        <div class="radio-item"><input type="radio" id="outcome_2" name="outcome_expectations" value="Met Expectations"><label for="outcome_2">Met Expectations</label></div>
+        <div class="radio-item"><input type="radio" id="outcome_3" name="outcome_expectations" value="Somewhat Met Expectations"><label for="outcome_3">Somewhat Met Expectations</label></div>
+        <div class="radio-item"><input type="radio" id="outcome_4" name="outcome_expectations" value="Not Yet"><label for="outcome_4">Not Yet</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 DISCOVERY & PRE-PRODUCTION -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">03</span><span class="sec-ttl">Discovery &amp; Pre-Production</span></div>
+
+    <div class="fg">
+      <label class="qlabel">How prepared did you feel before recording day?</label>
+      <div class="rating-wrap">
+        <input type="radio" id="prep_1"  name="prep_rating" value="1"  required><label for="prep_1">1</label>
+        <input type="radio" id="prep_2"  name="prep_rating" value="2"><label for="prep_2">2</label>
+        <input type="radio" id="prep_3"  name="prep_rating" value="3"><label for="prep_3">3</label>
+        <input type="radio" id="prep_4"  name="prep_rating" value="4"><label for="prep_4">4</label>
+        <input type="radio" id="prep_5"  name="prep_rating" value="5"><label for="prep_5">5</label>
+        <input type="radio" id="prep_6"  name="prep_rating" value="6"><label for="prep_6">6</label>
+        <input type="radio" id="prep_7"  name="prep_rating" value="7"><label for="prep_7">7</label>
+        <input type="radio" id="prep_8"  name="prep_rating" value="8"><label for="prep_8">8</label>
+        <input type="radio" id="prep_9"  name="prep_rating" value="9"><label for="prep_9">9</label>
+        <input type="radio" id="prep_10" name="prep_rating" value="10"><label for="prep_10">10</label>
+      </div>
+      <div class="rating-labels"><span>Not Prepared</span><span>Fully Prepared</span></div>
+    </div>
+
+    <div class="fg">
+      <label class="qlabel">How valuable were the podcast discovery process, podcast blueprint, and pre-production planning?</label>
+      <div class="radio-group">
+        <div class="radio-item"><input type="radio" id="prevalue_1" name="preproduction_value" value="Extremely Valuable" required><label for="prevalue_1">Extremely Valuable</label></div>
+        <div class="radio-item"><input type="radio" id="prevalue_2" name="preproduction_value" value="Very Valuable"><label for="prevalue_2">Very Valuable</label></div>
+        <div class="radio-item"><input type="radio" id="prevalue_3" name="preproduction_value" value="Somewhat Valuable"><label for="prevalue_3">Somewhat Valuable</label></div>
+        <div class="radio-item"><input type="radio" id="prevalue_4" name="preproduction_value" value="Not Very Valuable"><label for="prevalue_4">Not Very Valuable</label></div>
+        <div class="radio-item"><input type="radio" id="prevalue_5" name="preproduction_value" value="I Did Not Use or Review Them"><label for="prevalue_5">I Did Not Use or Review Them</label></div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label for="preproduction_clarity">Was there anything you wish had been explained, communicated, or planned more clearly before recording day? <span class="opt-tag">Optional</span></label>
+      <textarea id="preproduction_clarity" name="preproduction_clarity" placeholder="Share any gaps or improvements you noticed..."></textarea>
+    </div>
+  </div>
+
+  <!-- 04 RECORDING DAY -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">04</span><span class="sec-ttl">Recording Day</span></div>
+
+    <div class="fg">
+      <label class="qlabel">How would you rate your in-studio recording experience?</label>
+      <div class="rating-wrap">
+        <input type="radio" id="studio_1"  name="studio_rating" value="1"  required><label for="studio_1">1</label>
+        <input type="radio" id="studio_2"  name="studio_rating" value="2"><label for="studio_2">2</label>
+        <input type="radio" id="studio_3"  name="studio_rating" value="3"><label for="studio_3">3</label>
+        <input type="radio" id="studio_4"  name="studio_rating" value="4"><label for="studio_4">4</label>
+        <input type="radio" id="studio_5"  name="studio_rating" value="5"><label for="studio_5">5</label>
+        <input type="radio" id="studio_6"  name="studio_rating" value="6"><label for="studio_6">6</label>
+        <input type="radio" id="studio_7"  name="studio_rating" value="7"><label for="studio_7">7</label>
+        <input type="radio" id="studio_8"  name="studio_rating" value="8"><label for="studio_8">8</label>
+        <input type="radio" id="studio_9"  name="studio_rating" value="9"><label for="studio_9">9</label>
+        <input type="radio" id="studio_10" name="studio_rating" value="10"><label for="studio_10">10</label>
+      </div>
+      <div class="rating-labels"><span>Poor</span><span>Outstanding</span></div>
+    </div>
+
+    <div class="fg">
+      <label class="qlabel">Did the recording process and direction help bring out your expertise naturally?</label>
+      <div class="radio-group">
+        <div class="radio-item"><input type="radio" id="direction_1" name="recording_direction" value="Definitely" required><label for="direction_1">Definitely</label></div>
+        <div class="radio-item"><input type="radio" id="direction_2" name="recording_direction" value="Mostly"><label for="direction_2">Mostly</label></div>
+        <div class="radio-item"><input type="radio" id="direction_3" name="recording_direction" value="Somewhat"><label for="direction_3">Somewhat</label></div>
+        <div class="radio-item"><input type="radio" id="direction_4" name="recording_direction" value="Not Really"><label for="direction_4">Not Really</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 TURNAROUND & COMMUNICATION -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">05</span><span class="sec-ttl">Turnaround &amp; Communication</span></div>
+    <div class="fg">
+      <label class="qlabel">How would you rate our communication and support throughout your entire experience with Daily Grind Media?</label>
+      <div class="rating-wrap">
+        <input type="radio" id="comms_1"  name="comms_rating" value="1"  required><label for="comms_1">1</label>
+        <input type="radio" id="comms_2"  name="comms_rating" value="2"><label for="comms_2">2</label>
+        <input type="radio" id="comms_3"  name="comms_rating" value="3"><label for="comms_3">3</label>
+        <input type="radio" id="comms_4"  name="comms_rating" value="4"><label for="comms_4">4</label>
+        <input type="radio" id="comms_5"  name="comms_rating" value="5"><label for="comms_5">5</label>
+        <input type="radio" id="comms_6"  name="comms_rating" value="6"><label for="comms_6">6</label>
+        <input type="radio" id="comms_7"  name="comms_rating" value="7"><label for="comms_7">7</label>
+        <input type="radio" id="comms_8"  name="comms_rating" value="8"><label for="comms_8">8</label>
+        <input type="radio" id="comms_9"  name="comms_rating" value="9"><label for="comms_9">9</label>
+        <input type="radio" id="comms_10" name="comms_rating" value="10"><label for="comms_10">10</label>
+      </div>
+      <div class="rating-labels"><span>Not Satisfied</span><span>Extremely Satisfied</span></div>
+    </div>
+  </div>
+
+  <!-- 06 FINAL CONTENT -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">06</span><span class="sec-ttl">Final Content</span></div>
+
+    <div class="fg">
+      <label class="qlabel">How satisfied were you with the final content you received?</label>
+      <div class="rating-wrap">
+        <input type="radio" id="content_1"  name="content_rating" value="1"  required><label for="content_1">1</label>
+        <input type="radio" id="content_2"  name="content_rating" value="2"><label for="content_2">2</label>
+        <input type="radio" id="content_3"  name="content_rating" value="3"><label for="content_3">3</label>
+        <input type="radio" id="content_4"  name="content_rating" value="4"><label for="content_4">4</label>
+        <input type="radio" id="content_5"  name="content_rating" value="5"><label for="content_5">5</label>
+        <input type="radio" id="content_6"  name="content_rating" value="6"><label for="content_6">6</label>
+        <input type="radio" id="content_7"  name="content_rating" value="7"><label for="content_7">7</label>
+        <input type="radio" id="content_8"  name="content_rating" value="8"><label for="content_8">8</label>
+        <input type="radio" id="content_9"  name="content_rating" value="9"><label for="content_9">9</label>
+        <input type="radio" id="content_10" name="content_rating" value="10"><label for="content_10">10</label>
+      </div>
+      <div class="rating-labels"><span>Not Satisfied</span><span>Extremely Satisfied</span></div>
+    </div>
+
+    <div class="fg">
+      <label class="qlabel">What impressed you most about working with Daily Grind Media? <span class="opt-tag">Select all that apply</span></label>
+      <div class="check-grid">
+        <div class="check-item"><input type="checkbox" id="so_prof"       name="standout[]" value="Overall Professionalism"><label for="so_prof">Overall Professionalism</label></div>
+        <div class="check-item"><input type="checkbox" id="so_studio"     name="standout[]" value="Studio Experience"><label for="so_studio">Studio Experience</label></div>
+        <div class="check-item"><input type="checkbox" id="so_comms"      name="standout[]" value="Communication"><label for="so_comms">Communication</label></div>
+        <div class="check-item"><input type="checkbox" id="so_blueprint"  name="standout[]" value="Podcast Blueprint &amp; Pre-Production"><label for="so_blueprint">Podcast Blueprint &amp; Pre-Production</label></div>
+        <div class="check-item"><input type="checkbox" id="so_video"      name="standout[]" value="Overall Video Quality"><label for="so_video">Overall Video Quality</label></div>
+        <div class="check-item"><input type="checkbox" id="so_editing"    name="standout[]" value="Editing &amp; Storytelling"><label for="so_editing">Editing &amp; Storytelling</label></div>
+        <div class="check-item"><input type="checkbox" id="so_lighting"   name="standout[]" value="Color &amp; Lighting"><label for="so_lighting">Color &amp; Lighting</label></div>
+        <div class="check-item"><input type="checkbox" id="so_audio"      name="standout[]" value="Audio Quality"><label for="so_audio">Audio Quality</label></div>
+        <div class="check-item"><input type="checkbox" id="so_turnaround" name="standout[]" value="Turnaround Time"><label for="so_turnaround">Turnaround Time</label></div>
+        <div class="check-item"><input type="checkbox" id="so_brand"      name="standout[]" value="Brand Presentation"><label for="so_brand">Brand Presentation</label></div>
+        <div class="check-item"><input type="checkbox" id="so_guidance"   name="standout[]" value="Guidance Throughout the Process"><label for="so_guidance">Guidance Throughout the Process</label></div>
+        <div class="check-item"><input type="checkbox" id="so_other"      name="standout[]" value="Other"><label for="so_other">Other</label></div>
+      </div>
+      <div class="conditional" id="standout-other-wrap">
+        <div class="fg" style="margin-bottom:0;margin-top:16px">
+          <label for="standout_other">Please specify <span class="opt-tag">Optional</span></label>
+          <input type="text" id="standout_other" name="standout_other" placeholder="Anything else that stood out...">
+        </div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label for="content_improve">Was there anything about the final content, editing, or overall presentation you believe we could improve? <span class="opt-tag">Optional</span></label>
+      <textarea class="tall" id="content_improve" name="content_improve" placeholder="Be as specific as you like — honest feedback helps us grow..."></textarea>
+    </div>
+  </div>
+
+  <!-- 07 AFTER DELIVERY -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">07</span><span class="sec-ttl">After Delivery</span></div>
+    <div class="fg">
+      <label class="qlabel">After receiving your content, did you feel confident about what to do next?</label>
+      <div class="radio-group">
+        <div class="radio-item"><input type="radio" id="confident_1" name="post_delivery_confidence" value="Yes" required><label for="confident_1">Yes</label></div>
+        <div class="radio-item"><input type="radio" id="confident_2" name="post_delivery_confidence" value="Somewhat"><label for="confident_2">Somewhat</label></div>
+        <div class="radio-item"><input type="radio" id="confident_3" name="post_delivery_confidence" value="Not Really"><label for="confident_3">Not Really</label></div>
+      </div>
+      <div class="conditional" id="confidence-detail-wrap">
+        <div class="fg" style="margin-bottom:0;margin-top:20px">
+          <label for="confidence_detail">What additional guidance, recommendations, or next steps would have been helpful? <span class="opt-tag">Optional</span></label>
+          <textarea id="confidence_detail" name="confidence_detail" placeholder="What would have helped you feel more prepared or supported after delivery?"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATION (between 07 and 08) -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">08</span><span class="sec-ttl">Recommendation</span></div>
+    <div class="fg">
+      <label class="qlabel">Would you recommend the Podcast Authority System to another business owner?</label>
+      <div class="radio-group">
+        <div class="radio-item"><input type="radio" id="recommend_1" name="would_recommend" value="Absolutely" required><label for="recommend_1">Absolutely</label></div>
+        <div class="radio-item"><input type="radio" id="recommend_2" name="would_recommend" value="Probably"><label for="recommend_2">Probably</label></div>
+        <div class="radio-item"><input type="radio" id="recommend_3" name="would_recommend" value="Maybe"><label for="recommend_3">Maybe</label></div>
+        <div class="radio-item"><input type="radio" id="recommend_4" name="would_recommend" value="Probably Not"><label for="recommend_4">Probably Not</label></div>
+        <div class="radio-item"><input type="radio" id="recommend_5" name="would_recommend" value="No"><label for="recommend_5">No</label></div>
+      </div>
+      <div class="conditional" id="recommend-detail-wrap">
+        <div class="fg" style="margin-bottom:0;margin-top:20px">
+          <label for="recommend_detail">What would you tell someone who is considering working with Daily Grind Media? <span class="opt-tag">Optional</span></label>
+          <textarea id="recommend_detail" name="recommend_detail" placeholder="Share what you'd say to someone on the fence..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 09 LOOKING AHEAD -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-num">09</span><span class="sec-ttl">Looking Ahead</span></div>
+    <div class="fg">
+      <label for="most_valuable">Looking back, what was the most valuable part of working with Daily Grind Media? <span class="opt-tag">Optional</span></label>
+      <textarea class="tall" id="most_valuable" name="most_valuable" placeholder="What stood out most about the overall experience?"></textarea>
+    </div>
+    <div class="fg">
+      <label for="one_improvement">What is one thing we could add or improve to make the experience feel even more premium? <span class="opt-tag">Optional</span></label>
+      <textarea class="tall" id="one_improvement" name="one_improvement" placeholder="No detail is too small — we want to know..."></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="sub">
+    <button type="submit" class="sub-btn" id="submit-btn"><span id="btn-label">Submit Feedback &#8594;</span></button>
+    <p class="sub-note">Your responses will be sent securely to the Daily Grind Media team.</p>
+    <p class="error-msg" id="error-msg"></p>
+  </div>
+
+  </form>
+
+  <footer><p>Daily Grind Media &nbsp;&middot;&nbsp; Confidential</p></footer>
+</div>
+</div>
+
+<!-- ══ SUCCESS SCREEN ══ -->
+<div id="success">
+  <div class="success-inner">
+    <div class="ty-orn"><div class="line"></div><div class="dot"></div><div class="line"></div></div>
+    <h2>Thank You for Your Feedback</h2>
+    <span class="ty-sub">Daily Grind Media</span>
+    <p>Your feedback has been received successfully.</p>
+    <p>Your responses will help us continue refining the Podcast Authority System and creating a stronger experience for every client — from the first conversation through final delivery and long-term content guidance.</p>
+    <p>We sincerely appreciate you taking the time to help us improve.</p>
+
+    <div class="ty-divider"></div>
+
+    <!-- Google Review Block -->
+    <!--
+    ═══════════════════════════════════════════════════════════
+    GOOGLE REVIEW LINK
+    Replace https://g.page/r/Cf9OTtrG6u3HEBM/review with your Google review URL.
+    Example: https://g.page/r/YOUR_PLACE_ID/review
+    ═══════════════════════════════════════════════════════════
+    -->
+    <div class="review-block">
+      <h3>Help Other Business Owners Discover Daily Grind Media</h3>
+      <p>If we exceeded your expectations, we’d truly appreciate you taking one minute to leave us a Google review. Your support helps us continue building better experiences while helping other businesses discover what’s possible through the Podcast Authority System.</p>
+      <a href="https://g.page/r/Cf9OTtrG6u3HEBM/review" target="_blank" rel="noopener noreferrer" class="review-btn"><span>Leave a Google Review &#8594;</span></a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Progress bar ──────────────────────────────────────────
+var bar = document.getElementById('progress-bar');
+window.addEventListener('scroll', function() {
+  var h = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+}, {passive: true});
+
+// ── Conditional: standout "Other" checkbox ────────────────
+document.getElementById('so_other').addEventListener('change', function() {
+  var wrap = document.getElementById('standout-other-wrap');
+  wrap.classList.toggle('show', this.checked);
+});
+
+// ── Conditional: recommendation praise ───────────────────
+var recommendRadios = document.querySelectorAll('input[name="would_recommend"]');
+var recommendWrap   = document.getElementById('recommend-detail-wrap');
+recommendRadios.forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    var show = (this.value === 'Absolutely' || this.value === 'Probably');
+    recommendWrap.classList.toggle('show', show);
+  });
+});
+
+// ── Conditional: post-delivery confidence ─────────────────
+var confidenceRadios = document.querySelectorAll('input[name="post_delivery_confidence"]');
+var confidenceWrap   = document.getElementById('confidence-detail-wrap');
+confidenceRadios.forEach(function(radio) {
+  radio.addEventListener('change', function() {
+    var show = (this.value === 'Somewhat' || this.value === 'Not Really');
+    confidenceWrap.classList.toggle('show', show);
+  });
+});
+
+// ── Form submission ───────────────────────────────────────
+var form     = document.getElementById('feedback-form');
+var formPage = document.getElementById('form-page');
+var success  = document.getElementById('success');
+var btn      = document.getElementById('submit-btn');
+var btnLabel = document.getElementById('btn-label');
+var errorMsg = document.getElementById('error-msg');
+
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  btnLabel.textContent = 'Sending...';
+  btn.disabled = true;
+  errorMsg.style.display = 'none';
+
+  fetch(form.action, {
+    method: 'POST',
+    body: new FormData(form),
+    headers: { 'Accept': 'application/json' }
+  })
+  .then(function(res) {
+    if (res.ok) {
+      formPage.style.display = 'none';
+      success.classList.add('show');
+      window.scrollTo(0, 0);
+    } else {
+      return res.json().then(function(json) {
+        throw new Error((json.errors || []).map(function(e) { return e.message; }).join(', ') || 'Submission failed.');
+      });
+    }
+  })
+  .catch(function(err) {
+    errorMsg.textContent = 'Something went wrong: ' + (err.message || 'please try again or email team@dailygrindmediapro.com');
+    errorMsg.style.display = 'block';
+    btnLabel.textContent = 'Submit Feedback \u2192';
+    btn.disabled = false;
+  });
+});
+</script>
+</body>
+</html>
